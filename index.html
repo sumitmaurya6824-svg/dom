@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Experiment 4 — Dynamic DOM Updater</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #f9f9f7; color: #1a1a18; padding: 2rem; }
+    .container { max-width: 600px; margin: 0 auto; }
+    .label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; }
+    h1 { font-size: 22px; font-weight: 500; margin: 4px 0 6px; }
+    .subtitle { font-size: 14px; color: #666; margin-bottom: 1.5rem; }
+    #display-card {
+      background: #f1f0e8; border: 0.5px solid rgba(0,0,0,0.1);
+      border-radius: 12px; padding: 1.5rem; min-height: 100px;
+      margin-bottom: 1.5rem; transition: background 0.3s ease;
+    }
+    #display-text { font-size: 16px; line-height: 1.7; }
+    #display-meta { font-size: 12px; color: #999; margin-top: 10px; }
+    .btn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 1.5rem; }
+    button {
+      padding: 10px 14px; font-size: 13px; background: transparent;
+      border: 0.5px solid rgba(0,0,0,0.2); border-radius: 8px;
+      cursor: pointer; transition: background 0.15s;
+    }
+    button:hover { background: rgba(0,0,0,0.05); }
+    .console-box { border: 0.5px solid rgba(0,0,0,0.1); border-radius: 8px; padding: 1rem 1.25rem; }
+    .console-label { font-size: 11px; color: #aaa; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    #console-log { font-family: monospace; font-size: 12px; color: #666; line-height: 1.8; max-height: 80px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <p class="label">Experiment 4</p>
+  <h1>Dynamic DOM Updater</h1>
+  <p class="subtitle">Content updates on button click using JavaScript DOM</p>
+
+  <div id="display-card">
+    <p id="display-text">Welcome! Click a button below to update this content dynamically.</p>
+    <p id="display-meta">No action yet</p>
+  </div>
+
+  <div class="btn-grid">
+    <button onclick="updateContent('greeting')">Say Hello</button>
+    <button onclick="updateContent('time')">Show Time</button>
+    <button onclick="updateContent('quote')">Random Quote</button>
+    <button onclick="updateContent('counter')">Count Clicks</button>
+    <button onclick="updateContent('color')">Change Color</button>
+    <button onclick="updateContent('reset')">Reset</button>
+  </div>
+
+  <div class="console-box">
+    <p class="console-label">Console log</p>
+    <div id="console-log">— waiting for DOM events...</div>
+  </div>
+</div>
+
+<script>
+  let clickCount = 0, qIdx = 0, colorIdx = 0;
+
+  const quotes = [
+    "The DOM is the bridge between HTML and JavaScript.",
+    "jQuery simplifies HTML traversal and manipulation.",
+    "Event-driven programming makes UIs dynamic.",
+    "document.getElementById() is your best friend."
+  ];
+  const colors = [
+    { bg: '#dbeafe', label: 'blue' }, { bg: '#dcfce7', label: 'green' },
+    { bg: '#fef9c3', label: 'yellow' }, { bg: '#f3e8ff', label: 'purple' }
+  ];
+
+  function log(msg) {
+    const el = document.getElementById('console-log');
+    const now = new Date().toLocaleTimeString();
+    el.innerHTML = `<span style="color:#bbb">[${now}]</span> ${msg}\n` + el.innerHTML;
+  }
+
+  function updateContent(action) {
+    const text = document.getElementById('display-text');
+    const meta = document.getElementById('display-meta');
+    const card = document.getElementById('display-card');
+    clickCount++;
+
+    if (action === 'greeting') {
+      const g = ['Hello, World!','Namaste!','Bonjour!','Hola!','こんにちは!'][Math.floor(Math.random()*5)];
+      text.textContent = g;
+      meta.textContent = 'DOM text updated via textContent';
+      log(`textContent set to "${g}"`);
+
+    } else if (action === 'time') {
+      const now = new Date().toLocaleTimeString();
+      text.textContent = `Current time: ${now}`;
+      meta.textContent = 'Fetched with new Date().toLocaleTimeString()';
+      log(`Date → ${now}`);
+
+    } else if (action === 'quote') {
+      const q = quotes[qIdx % quotes.length]; qIdx++;
+      text.textContent = `"${q}"`;
+      meta.textContent = `Quote ${qIdx} of ${quotes.length}`;
+      log(`Array index [${(qIdx-1) % quotes.length}] rendered`);
+
+    } else if (action === 'counter') {
+      text.textContent = `Button clicked ${clickCount} time${clickCount !== 1 ? 's' : ''}`;
+      meta.textContent = 'Counter incremented each click';
+      log(`clickCount = ${clickCount}`);
+
+    } else if (action === 'color') {
+      const c = colors[colorIdx % colors.length]; colorIdx++;
+      card.style.background = c.bg;
+      text.textContent = `Background changed to ${c.label}`;
+      meta.textContent = 'card.style.background modified via JS';
+      log(`style.background = "${c.bg}"`);
+
+    } else if (action === 'reset') {
+      text.textContent = 'Welcome! Click a button below to update this content dynamically.';
+      meta.textContent = 'No action yet';
+      card.style.background = '#f1f0e8';
+      clickCount = 0; qIdx = 0; colorIdx = 0;
+      log('DOM reset to initial state');
+    }
+  }
+</script>
+</body>
+</html>
